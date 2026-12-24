@@ -6,6 +6,8 @@
 # Rust is pinned. Linux builds are
 # static musl, built on a runner of each architecture.
 
+# Public since December 24, 2026.
+
 name: asciiverse-release
 
 on:
