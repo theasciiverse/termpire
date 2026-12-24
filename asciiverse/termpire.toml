@@ -1,0 +1,48 @@
+schema_version = 1
+id = "termpire"
+kind = "game"
+title = "Termpire"
+description = "Thirty minutes until dawn and the whole night is after you: walk, let your weapons fire, and grow strong enough to see the sun."
+year = 2026
+license = "MIT"
+repo = "theasciiverse/termpire"
+provenance = "Kaki's first commit, already a playable survivor game on the Termforge engine by the same author, is from December 19, 2026."
+changes = "PATCHES.md"
+topics = ["survivors", "bullet-heaven", "real-time", "fantasy", "loot", "procedural", "pixel-art", "mouse", "rust"]
+genre = "action"
+new = true
+
+[developer]
+name = "Asciiverse"
+url = "https://asciiverse.sh"
+
+# main at fbd8089 (December 20, 2026); upstream has no tags. PATCHES.md in
+# theasciiverse/termpire
+[upstream]
+name = "Kaki"
+url = "https://github.com/KakiGit/Termpire"
+git = "https://github.com/KakiGit/Termpire"
+
+# the hero and the Depot are in $XDG_STATE_HOME/termpire; LOG_LEVEL=debug logs
+# to stderr; TERMPIRE_FPS=20 for a slow connection
+[exec]
+game = "termpire"
+args = []
+
+# it starts at 50x13; the camp and the boon cards need this much
+[min_terminal]
+cols = 60
+rows = 18
+
+[requires]
+utf8 = true
+color = "truecolor"
+mouse = false
+
+# 100x30, asciiverse/record-preview.sh: the camp and the start of a Delve
+[media]
+cast = "asciiverse/termpire.cast"
+thumbnail_at = 2.0
+
+[release]
+source = "github"
