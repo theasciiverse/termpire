@@ -21,11 +21,13 @@ OPTIONS:
 
 ENVIRONMENT:
     TERMPIRE_SAVE              Save file path when --save is not given
-    XDG_DATA_HOME              Base for the default save location
+    XDG_STATE_HOME             Base for the default save location
+    LOG_LEVEL=info|debug       Write a session log to stderr
+    TERMPIRE_FPS=30            Fewer frames, for a slow connection (default: 60)
     NO_COLOR                   Disable colors
-    TERMFORGE_GPU=0            Force the CPU renderer (default: auto GPU)
-    TERMFORGE_RESOLUTION=half  Use classic half-block cells (default: HD 2×2)
-    TERMFORGE_GRAPHICS=cell    Disable Kitty graphics (auto in Ghostty/Kitty/WezTerm)
+    TERMFORGE_GPU=1            Draw with the GPU if there is one (default: CPU)
+    TERMFORGE_RESOLUTION=hd    Finer 2×2 cells (default: half blocks)
+    TERMFORGE_GRAPHICS=auto    Pictures in Ghostty/Kitty/WezTerm (default: text cells)
     TERMFORGE_DEBUG=1          Start with the F3 engine debug overlay visible
     TERMFORGE_LOG=1|<PATH>     Write engine diagnostics (startup, backend, exit stats)
 ";
@@ -38,6 +40,7 @@ enum Command {
 }
 
 fn main() -> ExitCode {
+    set_engine_defaults();
     let command = match parse_args(env::args().skip(1)) {
         Ok(command) => command,
         Err(error) => {
@@ -87,6 +90,22 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Command, String>
         }
     }
     Ok(Command::Run(save_path))
+}
+
+/// Text cells in any terminal unless asked otherwise. The engine only reads
+/// these variables, so this is where our defaults go.
+fn set_engine_defaults() {
+    for (name, legacy, value) in [
+        ("TERMFORGE_GPU", "HATCHWICK_GPU", "0"),
+        ("TERMFORGE_RESOLUTION", "HATCHWICK_RESOLUTION", "half"),
+        ("TERMFORGE_GRAPHICS", "HATCHWICK_GRAPHICS", "cell"),
+    ] {
+        let unset = |name| env::var_os(name).is_none_or(|v| v.is_empty());
+        if unset(name) && unset(legacy) {
+            // SAFETY: the first thing the program does, with one thread.
+            unsafe { env::set_var(name, value) };
+        }
+    }
 }
 
 fn run(store: Store) -> Result<(), Box<dyn Error>> {

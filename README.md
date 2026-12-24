@@ -75,8 +75,9 @@ termpire [--save <PATH>]
 ### Terminal tips
 
 - **Smaller terminal font / zoomed-out terminal** gives the game more cells; the HUD, Depot, and battle scale with the grid.
-- GPU acceleration is automatic for the whole game. Set `TERMFORGE_GPU=0` to force the CPU renderer.
-- `TERMFORGE_RESOLUTION=half` switches every scene to classic half-block cells; `TERMFORGE_GRAPHICS=cell` disables Kitty graphics.
+- The game draws half blocks in 24-bit color, which work in any terminal and over ssh.
+- `TERMFORGE_RESOLUTION=hd` uses finer 2x2 blocks, `TERMFORGE_GRAPHICS=auto` pictures in Kitty, Ghostty and WezTerm, and `TERMFORGE_GPU=1` the GPU.
+- On a slow connection, `TERMPIRE_FPS=20` sends fewer frames.
 - `NO_COLOR=1` gives a readable monochrome fallback.
 
 > Legacy `HATCHWICK_*` engine variables are still accepted by Termforge when the matching `TERMFORGE_*` variable is unset.
@@ -152,8 +153,8 @@ The save path is chosen in this order:
 
 1. `--save <PATH>`
 2. `TERMPIRE_SAVE`
-3. `$XDG_DATA_HOME/termpire/save.txt`
-4. `~/.local/share/termpire/save.txt`
+3. `$XDG_STATE_HOME/termpire/save.txt`
+4. `~/.local/state/termpire/save.txt` (Windows: `%LOCALAPPDATA%\termpire\save.txt`)
 5. `./termpire/save.txt` when no home directory is available
 
 Saves happen after every Delve, gear change, new hero, on quit, and every 30 seconds in camp.

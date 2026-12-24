@@ -94,16 +94,37 @@ pub fn default_path() -> PathBuf {
     if let Some(path) = env::var_os("TERMPIRE_SAVE").filter(|v| !v.is_empty()) {
         return PathBuf::from(path);
     }
-    let data_home = env::var_os("XDG_DATA_HOME")
+    let path = state_dir().join("save.txt");
+    adopt_old_save(&path);
+    path
+}
+
+/// `$XDG_STATE_HOME/termpire`, on Windows `%LOCALAPPDATA%\termpire`.
+pub fn state_dir() -> PathBuf {
+    let var = |name: &str| env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    var("XDG_STATE_HOME")
+        .or_else(|| if cfg!(windows) { var("LOCALAPPDATA") } else { None })
+        .or_else(|| var("HOME").map(|home| home.join(".local").join("state")))
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("termpire")
+}
+
+/// Upstream's own place is the data folder: a hero saved there moves in once.
+fn adopt_old_save(path: &Path) {
+    let old = env::var_os("XDG_DATA_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
-        .or_else(|| {
-            env::var_os("HOME")
-                .filter(|v| !v.is_empty())
-                .map(|home| PathBuf::from(home).join(".local").join("share"))
-        })
-        .unwrap_or_else(|| PathBuf::from("."));
-    data_home.join("termpire").join("save.txt")
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/share")))
+        .map(|base| base.join("termpire").join("save.txt"));
+    let Some(old) = old.filter(|old| old.is_file() && !path.exists()) else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if fs::rename(&old, path).is_err() {
+        let _ = fs::copy(&old, path);
+    }
 }
 
 fn read_saved(path: &Path) -> Result<Saved, ReadError> {

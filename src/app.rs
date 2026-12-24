@@ -264,6 +264,7 @@ impl App {
     }
 
     fn log_run_result(&mut self, summary: RunSummary) {
+        crate::log::info!("run", "{summary:?}");
         let minutes = crate::game::progression::format_duration(summary.elapsed);
         let text = if summary.victory {
             format!(
@@ -298,6 +299,7 @@ impl App {
     }
 
     pub fn handle_key(&mut self, key: KeyEvent, now: u64) {
+        crate::log::debug!("key", "{:?} {:?} in {:?}", key.code, key.kind, self.mode);
         if key.kind == KeyEventKind::Release {
             self.holds.release(&key.code);
             return;
@@ -698,10 +700,12 @@ impl App {
     }
 
     fn log(&mut self, text: impl Into<String>) {
+        let text = text.into();
+        crate::log::info!("game", "{text}");
         while self.messages.len() >= LOG_LIMIT {
             self.messages.pop_front();
         }
-        self.messages.push_back(text.into());
+        self.messages.push_back(text);
         self.message_age = 0.0;
     }
 
@@ -748,6 +752,9 @@ impl ShellGame for App {
     }
 
     fn poll_interval(&self) -> Duration {
+        if let Some(fps) = frame_cap() {
+            return Duration::from_millis(1000 / fps);
+        }
         if self.mode == Mode::Battle {
             Duration::from_millis(16)
         } else {
@@ -758,3 +765,12 @@ impl ShellGame for App {
 
 #[cfg(test)]
 mod tests;
+
+/// `TERMPIRE_FPS`: frames a second (5 to 60), for slow links and recordings.
+fn frame_cap() -> Option<u64> {
+    static CAP: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    *CAP.get_or_init(|| {
+        let fps: u64 = std::env::var("TERMPIRE_FPS").ok()?.trim().parse().ok()?;
+        Some(fps.clamp(5, 60))
+    })
+}
